@@ -1,0 +1,77 @@
+#define BLYNK_TEMPLATE_ID "TMPL3T4SBzuQF"
+#define BLYNK_TEMPLATE_NAME "Fuel Theft"
+#define BLYNK_AUTH_TOKEN "nJXeyPdmoLuuSRndnfvdiCEsIAvWfoDH"
+#define BLYNK_PRINT Serial
+#include<Wire.h>
+#include <ESP8266WiFi.h>
+#include <BlynkSimpleEsp8266.h>
+#define VPIN_BUTTON_1 V1
+#define WIFI_LED 16
+
+const int Line2 = D4;
+
+const int Alarm = D8;
+long previousMillis = 0;
+long interval = 2000; //Read sensor each 2 seconds
+bool isconnected = false;
+char auth[] = "nJXeyPdmoLuuSRndnfvdiCEsIAvWfoDH"; //Auth code sent via Email
+char ssid[] = "iotproject1234";
+char pass[] = "iotproject1234";
+BlynkTimer timer;
+void setup() 
+{
+ Serial.begin(9600); // opens serial port, sets data rate to 9600 bps
+  Blynk.begin(auth, ssid, pass);
+   timer.setInterval(2000L, checkBlynkStatus);
+    Blynk.config(auth);
+  delay(1000);
+  // You can also specify server:
+  //Blynk.begin(auth, ssid, pass, "blynk-cloud.com", 80);
+  //Blynk.begin(auth, ssid, pass, IPAddress(192,168,1,100), 8080);
+
+  Serial.begin(9600);
+  
+  pinMode(D4,INPUT_PULLUP);
+pinMode(D8,OUTPUT);
+pinMode(WIFI_LED, OUTPUT);
+digitalWrite(WIFI_LED, HIGH);
+}
+void checkBlynkStatus() { // called every 2 seconds by SimpleTimer
+  getSensorData();
+  isconnected = Blynk.connected();
+  if (isconnected == true) {
+    digitalWrite(WIFI_LED, LOW);
+    sendSensorData();
+    //Serial.println("Blynk Connected");
+  }
+  else{
+    digitalWrite(WIFI_LED, HIGH);
+    Serial.println("Blynk Not Connected");
+  }
+}
+void getSensorData()
+{
+  }
+void sendSensorData()
+{  
+      if (digitalRead(D4)==0)
+   {
+   
+    digitalWrite(Alarm,HIGH); 
+    Blynk.logEvent("Alert", "Fuel Theft Detected");
+   Blynk.virtualWrite(VPIN_BUTTON_1, "Fuel Theft");
+delay(3000);
+   }
+    else
+    {
+       Blynk.virtualWrite(VPIN_BUTTON_1, "YOUR VEHICLE SAFE");
+         digitalWrite(Alarm,LOW); 
+    }
+}
+void loop()
+{
+  {
+  Blynk.run();
+  timer.run();
+}
+}
